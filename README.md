@@ -1,5 +1,5 @@
-# Meowbot
-Successor to [Selfcord](https://github.com/scaratech/selfcord)
+# Claudia
+Clyde brought back from the dead 🥹
 
 ## Setup
 ### Discord
@@ -14,17 +14,11 @@ Successor to [Selfcord](https://github.com/scaratech/selfcord)
 ### Code
 Requirements: NodeJS, Git, PNPM
 ```sh
-$ git clone https://github.com/scaratech/meowbot
-$ cd meowbot
+$ git clone https://github.com/scaratech/claudia
+$ cd claudia
 $ pnpm i
 $ pnpm build
-```
-`.env` file:
-```
-DISCORD_TOKEN=your_bot_token_here
-CLIENT_ID=your_client_id_here
-OWNER=your_discord_user_id_here
-```
-```sh
 $ pnpm deploy
 $ pnpm start
+```
+For `.env` configuration see `.env.example`

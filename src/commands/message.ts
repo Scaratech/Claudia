@@ -1,25 +1,19 @@
 import type { Command } from '../utils/types.js';
+import { chat, type User } from '../utils/openrouter.js';
 import {
     ChatInputCommandInteraction,
     SlashCommandBuilder,
-    InteractionContextType,
-    PermissionFlagsBits
+    InteractionContextType
 } from 'discord.js';
 
 export const message: Command = {
     data: new SlashCommandBuilder()
         .setName('message')
-        .setDescription('Send a DM to a user')
-        .addUserOption(option =>
-            option
-                .setName('user')
-                .setDescription('User to send message to')
-                .setRequired(true)
-        )
+        .setDescription('Send a message')
         .addStringOption(option =>
             option
-                .setName('message')
-                .setDescription('Message to send')
+                .setName('content')
+                .setDescription('The message to send')
                 .setRequired(true)
         )
         .setContexts([
@@ -27,37 +21,27 @@ export const message: Command = {
             InteractionContextType.PrivateChannel,
             InteractionContextType.Guild
         ])
-        .setIntegrationTypes([1])
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+        .setIntegrationTypes([1]),
 
     async execute(interaction: ChatInputCommandInteraction) {
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply();
 
-        const user = interaction.options.getUser('user', true);
-        const content = interaction.options.getString('message', true);
+        const content = interaction.options.getString('content', true);
+        const user = interaction.user;
 
         try {
-            await user.send(content);
+            const currentUser: User = {
+                username: user.username,
+                uid: user.id,
+                name: user.displayName || user.globalName || user.username
+            };
 
-            await interaction.editReply(`Message sent to ${user.tag} (${user.id})`);
-            console.log(`Message sent to ${user.tag} (${user.id}): ${content}`);
+            const response = await chat(content, currentUser);
+            const formatted = `> -# @${user.username}: ${content}\n${response}`;
+            await interaction.editReply(formatted);
         } catch (err) {
-            // hell
-            if (err instanceof Error) {
-                if (err.message.includes('Cannot send messages to this user')) {
-                    const msg = `Cannot send message to ${user.tag}`;
-                    await interaction.editReply(msg);
-                    console.error(msg);
-                } else {
-                    const msg = `Error: ${err.message}`;
-                    await interaction.editReply(msg);
-                    console.error(msg);
-                }
-            } else {
-                const msg = 'Unknown error occurred';
-                await interaction.editReply(msg);
-                console.error(msg);
-            }
+            console.error('Error processing message command:', err);
+            await interaction.editReply('Sorry, I encountered an error processing your message');
         }
     },
 };
